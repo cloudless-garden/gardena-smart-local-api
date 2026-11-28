@@ -7,6 +7,7 @@ from typing import ClassVar, Protocol
 
 from ..messages import EgressMessageList
 from ..resources import VALUE_TYPES, IpsoPath
+from ..utils.schedules import Gen1ScheduleEntry, build_gen1_schedule_config
 from ._enums import _LowerNameEnum
 from .gen1 import (
     Gen1BatteryMixin,
@@ -104,6 +105,19 @@ class Gen1IrrigationScheduleMixin:
                 object_instance_id="0",
                 resource_name="schedule_config",
             )
+        )
+
+    def build_write_schedules_obj(
+        self: _Gen1DeviceProtocol, entries: list[Gen1ScheduleEntry]
+    ) -> EgressMessageList:
+        """Replace all schedules of the device with the given entries."""
+        return self.build_write_value_obj(
+            IpsoPath(
+                object_name="lemonbeat",
+                object_instance_id="0",
+                resource_name="schedule_config",
+            ),
+            build_gen1_schedule_config(entries),
         )
 
     def build_clear_schedules_obj(self: _Gen1DeviceProtocol) -> EgressMessageList:

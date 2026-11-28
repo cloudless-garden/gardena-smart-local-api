@@ -11,6 +11,7 @@ from gardena_smart_local_api.devices.gen1 import (
 )
 from gardena_smart_local_api.devices.irrigation import Gen1WaterControl
 from gardena_smart_local_api.messages import IngressMessageList
+from gardena_smart_local_api.utils.schedules import Gen1ScheduleEntry, Gen1Weekday
 
 
 @pytest.mark.asyncio
@@ -77,6 +78,35 @@ async def test_gen1_build_command_obj(water_control):
     assert request.entity.path.object_instance_id == "0"
     assert request.entity.path.resource_name == "command"
     assert request.payload == {"vi": 3}
+
+
+@pytest.mark.asyncio
+async def test_gen1_build_write_schedules_obj(water_control):
+    entry = Gen1ScheduleEntry(
+        schedule_id=0x80,
+        weekdays=Gen1Weekday(0x7F),
+        start_hour=6,
+        start_minute=0,
+        duration_minutes=30,
+        action=0,
+    )
+    request = water_control.build_write_schedules_obj([entry]).root[0]
+
+    assert request.op == "write"
+    assert request.entity.device == water_control.id
+    assert request.entity.path.object_name == "lemonbeat"
+    assert request.entity.path.object_instance_id == "0"
+    assert request.entity.path.resource_name == "schedule_config"
+    assert request.payload == {"vo": "gH8GAB4AAA=="}
+
+
+@pytest.mark.asyncio
+async def test_gen1_build_clear_schedules_obj(water_control):
+    request = water_control.build_clear_schedules_obj().root[0]
+
+    assert request.op == "write"
+    assert request.entity.path.resource_name == "schedule_config"
+    assert request.payload == {"vo": ""}
 
 
 @pytest.mark.asyncio

@@ -6,6 +6,7 @@ import pytest
 
 from gardena_smart_local_api.devices.gen1 import Gen1Device
 from gardena_smart_local_api.devices.power import PowerAdapter
+from gardena_smart_local_api.utils.schedules import parse_gen1_sun_schedule_config
 
 
 @pytest.mark.asyncio
@@ -110,6 +111,18 @@ async def test_power_adapter_build_clear_schedules(power_adapter):
     assert request.entity.path.object_instance_id == "0"
     assert request.entity.path.resource_name == "sun_schedule_config"
     assert request.payload == {"vo": ""}
+
+
+@pytest.mark.asyncio
+async def test_power_adapter_build_write_schedules(power_adapter):
+    entries = parse_gen1_sun_schedule_config(bytes.fromhex("0200015a012412"))
+    request = power_adapter.build_write_schedules_obj(entries).root[0]
+    assert request.op == "write"
+    assert request.entity.device == power_adapter.id
+    assert request.entity.path.object_name == "lemonbeat"
+    assert request.entity.path.object_instance_id == "0"
+    assert request.entity.path.resource_name == "sun_schedule_config"
+    assert request.payload == {"vo": "AgABWgEkEg=="}
 
 
 @pytest.mark.asyncio

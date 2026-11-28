@@ -4,6 +4,7 @@
 
 from ..messages import EgressMessageList
 from ..resources import IpsoPath
+from ..utils.schedules import Gen1SunScheduleEntry, build_gen1_sun_schedule_config
 from .gen1 import Gen1Device, Gen1IdentifyMixin
 
 
@@ -63,6 +64,19 @@ class PowerAdapter(Gen1IdentifyMixin, Gen1Device):
                 object_instance_id="0",
                 resource_name="sun_schedule_config",
             )
+        )
+
+    def build_write_schedules_obj(
+        self, entries: list[Gen1SunScheduleEntry]
+    ) -> EgressMessageList:
+        """Replace all schedules of the device with the given entries."""
+        return self.build_write_value_obj(
+            IpsoPath(
+                object_name="lemonbeat",
+                object_instance_id="0",
+                resource_name="sun_schedule_config",
+            ),
+            build_gen1_sun_schedule_config(entries),
         )
 
     def build_clear_schedules_obj(self) -> EgressMessageList:

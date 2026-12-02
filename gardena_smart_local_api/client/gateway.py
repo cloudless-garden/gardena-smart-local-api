@@ -449,6 +449,12 @@ class GatewayClient:
         that did. The error carries all replies of the request. Raises
         `ValueError` if `timeout` is not positive.
 
+        If the device is not reachable, the gateway sends a failed reply
+        without a reason only after about 14 seconds, and reports a device
+        that was online as offline. With a `timeout` above that, this raises
+        `RequestError` carrying the failed reply. With a shorter one, for
+        example the default, it raises `TimeoutError`.
+
         With `timeout=None` the request is only sent: no reply is waited for
         and nothing is returned. `on_event` must use this, because it runs in
         the read loop that delivers the replies. Waiting directly in

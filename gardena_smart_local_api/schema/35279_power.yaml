@@ -97,7 +97,7 @@ objects:
         type: vo
         access: rw
         encoding: hex
-        description: 'Timestamp until the schedule is paused (Format: YYYYMMDDHHmm, local time)'
+        description: 'Timestamp until the schedule is paused (Format: YYYYMMDDHHmm, local time). A pause written over the local API is not shown in the GARDENA app, which keeps the state of the cloud.'
       command:
         type: vi
         access: rw

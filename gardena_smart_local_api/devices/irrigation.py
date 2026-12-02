@@ -240,6 +240,12 @@ class _Gen1Irrigation(Gen1Device, ABC):
         )
 
     def get_watering_timer(self, valve_id: int) -> int | None:
+        """Seconds of watering left when the device reported the value.
+
+        Positive while a manual watering runs, negative while a schedule
+        waters, 0 when the valve is closed. Either way, the watering ends that
+        many seconds after the report.
+        """
         value = self.get_value(
             IpsoPath(
                 object_name="lemonbeat",
@@ -429,6 +435,12 @@ class Pump(
 ):
     @property
     def watering_timer(self) -> int | None:
+        """Seconds of watering left when the device reported the value.
+
+        Positive while a manual watering runs, negative while a schedule
+        waters, 0 when the pump is stopped. Either way, the watering ends that
+        many seconds after the report.
+        """
         value = self.get_value(
             IpsoPath(
                 object_name="lemonbeat",

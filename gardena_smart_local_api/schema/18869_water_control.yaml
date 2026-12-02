@@ -101,7 +101,7 @@ objects:
         type: vo
         access: rw
         encoding: hex
-        description: 'Timestamp until the schedule is paused (Format: YYYYMMDDHHmm, local time)'
+        description: 'Timestamp until the schedule is paused (Format: YYYYMMDDHHmm, local time). A pause written over the local API is not shown in the GARDENA app, which keeps the state of the cloud.'
       ambient_temperature:
         type: vi
         access: r
@@ -179,7 +179,7 @@ objects:
         unit: s
         min: -36000
         max: 36000
-        description: Watering timer (write >0=start manual, <0=start scheduled, 0=stop; read 0=not running, >0=manual running, <0=scheduled running)
+        description: Watering timer (write >0=start manual, <0=start scheduled, 0=stop; read 0=not running, >0=manual running, <0=scheduled running). The read value is the watering time left when the device reported it; the watering ends that many seconds (ignoring the sign) after the report.
   lemonbeat_status_message:
     resources:
       code:

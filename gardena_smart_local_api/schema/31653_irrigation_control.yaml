@@ -99,32 +99,32 @@ objects:
         type: vo
         access: rw
         encoding: hex
-        description: 'Timestamp until the schedule is paused for channel 1 (Format: YYYYMMDDHHmm, local time)'
+        description: 'Timestamp until the schedule is paused for channel 1 (Format: YYYYMMDDHHmm, local time). A pause written over the local API is not shown in the GARDENA app, which keeps the state of the cloud.'
       action_paused_until_2:
         type: vo
         access: rw
         encoding: hex
-        description: Timestamp until the schedule is paused for channel 2
+        description: Timestamp until the schedule is paused for channel 2. A pause written over the local API is not shown in the GARDENA app, which keeps the state of the cloud.
       action_paused_until_3:
         type: vo
         access: rw
         encoding: hex
-        description: Timestamp until the schedule is paused for channel 3
+        description: Timestamp until the schedule is paused for channel 3. A pause written over the local API is not shown in the GARDENA app, which keeps the state of the cloud.
       action_paused_until_4:
         type: vo
         access: rw
         encoding: hex
-        description: Timestamp until the schedule is paused for channel 4
+        description: Timestamp until the schedule is paused for channel 4. A pause written over the local API is not shown in the GARDENA app, which keeps the state of the cloud.
       action_paused_until_5:
         type: vo
         access: rw
         encoding: hex
-        description: Timestamp until the schedule is paused for channel 5
+        description: Timestamp until the schedule is paused for channel 5. A pause written over the local API is not shown in the GARDENA app, which keeps the state of the cloud.
       action_paused_until_6:
         type: vo
         access: rw
         encoding: hex
-        description: Timestamp until the schedule is paused for channel 6
+        description: Timestamp until the schedule is paused for channel 6. A pause written over the local API is not shown in the GARDENA app, which keeps the state of the cloud.
       be_decision_time:
         type: vi
         access: rw
@@ -263,42 +263,42 @@ objects:
         unit: s
         min: -36000
         max: 36000
-        description: Watering timer for channel 1
+        description: 'Watering timer for channel 1 (read 0=not running, >0=manual running, <0=scheduled running). The read value is the watering time left when the device reported it; the watering ends that many seconds (ignoring the sign) after the report.'
       watering_timer_2:
         type: vi
         access: rw
         unit: s
         min: -36000
         max: 36000
-        description: Watering timer for channel 2
+        description: 'Watering timer for channel 2 (read 0=not running, >0=manual running, <0=scheduled running). The read value is the watering time left when the device reported it; the watering ends that many seconds (ignoring the sign) after the report.'
       watering_timer_3:
         type: vi
         access: rw
         unit: s
         min: -36000
         max: 36000
-        description: Watering timer for channel 3
+        description: 'Watering timer for channel 3 (read 0=not running, >0=manual running, <0=scheduled running). The read value is the watering time left when the device reported it; the watering ends that many seconds (ignoring the sign) after the report.'
       watering_timer_4:
         type: vi
         access: rw
         unit: s
         min: -36000
         max: 36000
-        description: Watering timer for channel 4
+        description: 'Watering timer for channel 4 (read 0=not running, >0=manual running, <0=scheduled running). The read value is the watering time left when the device reported it; the watering ends that many seconds (ignoring the sign) after the report.'
       watering_timer_5:
         type: vi
         access: rw
         unit: s
         min: -36000
         max: 36000
-        description: Watering timer for channel 5
+        description: 'Watering timer for channel 5 (read 0=not running, >0=manual running, <0=scheduled running). The read value is the watering time left when the device reported it; the watering ends that many seconds (ignoring the sign) after the report.'
       watering_timer_6:
         type: vi
         access: rw
         unit: s
         min: -36000
         max: 36000
-        description: Watering timer for channel 6
+        description: 'Watering timer for channel 6 (read 0=not running, >0=manual running, <0=scheduled running). The read value is the watering time left when the device reported it; the watering ends that many seconds (ignoring the sign) after the report.'
   lemonbeat_status_message:
     resources:
       code:

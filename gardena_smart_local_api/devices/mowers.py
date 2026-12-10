@@ -9,7 +9,7 @@ from pydantic import BaseModel, model_validator
 
 from ..messages import EgressMessageList
 from ..resources import IpsoPath
-from ._enums import _LowerNameEnum
+from ._enums import _enum_or_none, _LowerNameEnum
 from .gen1 import Gen1BatteryMixin, Gen1Device
 from .gen2 import Gen2BatteryMixin, Gen2Device
 
@@ -26,6 +26,154 @@ class MowerState(_LowerNameEnum):
     RETURNING = 5
     CHARGING = 6
     ERROR = 7
+
+
+class MowerError(_LowerNameEnum):
+    """Error codes reported by GARDENA mowers."""
+
+    NO_MESSAGE = 0
+    OUTSIDE = 1
+    NO_LOOP_SIGNAL = 2
+    WRONG_LOOP_SIGNAL = 3
+    F1_LOOP_SENSOR = 4
+    R1_LOOP_SENSOR = 5
+    LEFT_LOOP_SENSOR = 6
+    RIGHT_LOOP_SENSOR = 7
+    WRONG_PIN = 8
+    TRAPPED = 9
+    UPSIDE_DOWN = 10
+    BATTERY_LOW = 11
+    BATTERY_EMPTY = 12
+    NO_DRIVE = 13
+    TEMPORARY_LIFT = 14
+    LIFT = 15
+    STUCK_IN_CS = 16
+    DOCKING_FAILURE = 17
+    R_COLLISION_SENSOR = 18
+    F_COLLISION_SENSOR = 19
+    R_WHEEL_BLOCKED = 20
+    L_WHEEL_BLOCKED = 21
+    R_WHEEL_DRIVE = 22
+    L_WHEEL_DRIVE = 23
+    CUTTING_DRIVE = 24
+    CUTTING_BLOCKED = 25
+    INVALID_MOWER = 26
+    CONFIGURATION_RESTORED = 27
+    NVRAM_DEFECT = 28
+    STEEP_SLOPE = 29
+    BATTERY_FAIL = 30
+    STOP_BUTTON_FAIL = 31
+    TILT_SENSOR = 32
+    MAX_ANGLE = 33
+    ANGLE_CUTTING_MEANS_OFF = 34
+    R_WHEEL_OVERLOAD = 35
+    L_WHEEL_OVERLOAD = 36
+    CHARGER_DEFECT = 37
+    SLAVE_MCU_LOST = 38
+    CUTTING_OVERLOAD = 39
+    CUTTING_HEIGHT_RANGE = 40
+    CUTTING_HEIGHT_DRIFT = 41
+    CUTTING_HEIGHT_LIMITED = 42
+    CUTTING_HEIGHT_DRIVE = 43
+    CUTTING_HEIGHT_CURRENT = 44
+    CUTTING_HEIGHT_DIRECTION = 45
+    CUTTING_HEIGHT_BLOCKED = 46
+    CUTTING_HEIGHT_PROBLEM = 47
+    MOWER_TO_CS_COM = 48
+    ULTRASONIC_ERROR = 49
+    GUIDE1_NOT_PRESENT = 50
+    GUIDE2_NOT_PRESENT = 51
+    GUIDE3_NOT_PRESENT = 52
+    GPS_ERROR = 53
+    WEAK_GPS_SIGNAL = 54
+    FOLLOW_BOUNDARY_AROUND = 55
+    GUIDE_CALIBRATION_OK = 56
+    GUIDE_CALIBRATION_FAILED = 57
+    BAT_TYPE_SENSOR_FAILED_A = 58
+    BAT_TYPE_SENSOR_FAILED_B = 59
+    BAT_TEMP_SENSOR_FAILED_A = 60
+    BAT_TEMP_SENSOR_FAILED_B = 61
+    HIGH_LOW_BAT_TEMP_A = 62
+    HIGH_LOW_BAT_TEMP_B = 63
+    TOO_LOW_VOLTAGE_BAT_A = 64
+    TOO_LOW_VOLTAGE_BAT_B = 65
+    NO_VALID_BATTERY = 66
+    TOO_MANY_BATTERIES = 67
+    FEW_BATTERIES = 68
+    ALARM_MAIN_SWITCH = 69
+    ALARM_STOP_BUTTON = 70
+    ALARM_LIFTED = 71
+    ALARM_UPSIDE_DOWN = 72
+    ALARM_MOTION = 73
+    ALARM_GEOFENCE = 74
+    CS_COM_OK = 75
+    CS_COM_FAILED = 76
+    COM_BOARD_NOT_AVAILABLE = 77
+    SLIPPED = 78
+    INVALID_BATTERY_COMBINATION = 79
+    IMBALANCED_CUTTING_DISK = 80
+    SAFETY_FUNCTION_FAULTY = 81
+    RR_WHEEL_BLOCKED = 82
+    RL_WHEEL_BLOCKED = 83
+    RR_WHEEL_DRIVE = 84
+    RL_WHEEL_DRIVE = 85
+    REAR_RIGHT_WHEEL_OVERLOADED = 86
+    REAR_LEFT_WHEEL_OVERLOADED = 87
+    ANGULAR_SENSOR_DEFECT = 88
+    INVALID_SYSTEM_CONF = 89
+    NO_POWER_IN_CS = 90
+    SWITCH_CORD_SENSOR_DEFECT = 91
+    MAP_NOT_VALID = 92
+    NO_POSITION = 93
+    NO_RS_COMMUNICATION = 94
+    FOLDING_SENSOR_ACTIVATED = 95
+    RIGHT_BRUSH_MOTOR_OVERLOADED = 96
+    LEFT_BRUSH_MOTOR_OVERLOADED = 97
+    ULTRASONIC_SENSOR_1_DEFECT = 98
+    ULTRASONIC_SENSOR_2_DEFECT = 99
+    ULTRASONIC_SENSOR_3_DEFECT = 100
+    ULTRASONIC_SENSOR_4_DEFECT = 101
+    CUTTING_DRIVE_MOTOR_1_DEFECT = 102
+    CUTTING_DRIVE_MOTOR_2_DEFECT = 103
+    CUTTING_DRIVE_MOTOR_3_DEFECT = 104
+    LIFT_SENSOR_DEFECT = 105
+    COLLISION_SENSOR_DEFECT = 106
+    DOCKING_SENSOR_DEFECT = 107
+    FOLDING_CUTTING_DECK_SENSOR_DEFECT = 108
+    LOOP_SENSOR_DEFECT = 109
+    COLLISION_SENSOR_ERROR = 110
+    NO_CONFIRMED_POSITION = 111
+    MAJOR_CUTTING_DISK_IMBALANCE = 112
+    COMPLEX_WORKING_AREA = 113
+    TOO_HIGH_DISCHARGE_CURRENT = 114
+    TOO_HIGH_INTERNAL_CURRENT = 115
+    HIGH_CHARGING_POWER_LOSS = 116
+    HIGH_INTERNAL_POWER_LOSS = 117
+    CHARGING_SYSTEM_DEFECT = 118
+    MOBILE_LOOP_DEFECT = 119
+    INTERNAL_VOLTAGE_ERROR = 120
+    HIGH_INTERNAL_TEMPERATURE = 121
+    DESTINATION_NOT_REACHABLE = 123
+    DESTINATION_NOT_REACHABLE_WARNING = 124
+    BATTERY_NEEDS_REPLACEMENT_WARNING = 125
+    BATTERY_NEAR_END_OF_LIFE = 126
+    BATTERY_FET_ERROR = 127
+    MULTIPLE_REFERENCE_STATIONS = 128
+    EDGEMOTOR_BLOCKED = 129
+    EDGEMOTOR_IMBALANCED = 130
+    LIFTED_IN_LINK_ARM = 131
+    EPOS_ACCESSORY_MISSING = 132
+    BLUETOOTH_COM_WITH_CS_FAILED = 133
+    INVALID_SW_CONFIGURATION = 134
+    RADAR_ERROR = 135
+    WORK_AREA_TAMPERED = 136
+    LOST_WHEEL_BRUSH = 141
+    ACCESSORY_POWER_ANOMALY = 143
+    LOOP_WIRE_BROKEN = 144
+    NO_CORRECTION_DATA = 145
+    NO_ACTIVE_SUBSCRIPTION = 146
+    CHASSIS_COLLISION = 148
+    NO_CHARGING_STATION_SIGNAL = 161
 
 
 class _Gen1MowerStatus(_LowerNameEnum):
@@ -104,6 +252,16 @@ class _Gen1Mower(Gen1BatteryMixin, Gen1Device):
     def collisions(self) -> int | None:
         """Total number of collisions."""
         return self._get_int("collisions")
+
+    @property
+    def error_code(self) -> int | None:
+        """Code of the last error the mower reported."""
+        return self._get_int("last_error_code")
+
+    @property
+    def error(self) -> MowerError | None:
+        """The last error as a `MowerError`, None if the code is unknown."""
+        return _enum_or_none(MowerError, self.error_code)
 
     @property
     def _status(self) -> _Gen1MowerStatus | None:
@@ -339,6 +497,23 @@ class Gen2MowerPosition(BaseModel):
 
 
 class Gen2Mower(Gen2BatteryMixin, Gen2Device):
+    @property
+    def error_code(self) -> int | None:
+        """Code of the error the mower reports."""
+        value = self.get_value(
+            IpsoPath(
+                object_name="mower_app",
+                object_instance_id="0",
+                resource_name="error",
+            )
+        )
+        return value if isinstance(value, int) else None
+
+    @property
+    def error(self) -> MowerError | None:
+        """The error as a `MowerError`, None if the code is unknown."""
+        return _enum_or_none(MowerError, self.error_code)
+
     @property
     def _activity(self) -> _Gen2MowerActivity | None:
         value = self.get_value(

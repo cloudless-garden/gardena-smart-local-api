@@ -13,6 +13,7 @@ from gardena_smart_local_api.devices.mowers import (
     Gen1Mower2,
     Gen1MowerPosition,
     Gen2Mower,
+    MowerError,
     MowerState,
 )
 from gardena_smart_local_api.model_loader import Gen1ModelDefinition
@@ -402,3 +403,53 @@ async def test_mower_gen2_build_start_position_reporting_obj_too_short(mower_gen
 async def test_mower_gen2_build_start_position_reporting_obj_too_long(mower_gen2):
     with pytest.raises(ValueError, match="less than or equal to 3600"):
         mower_gen2.build_start_position_reporting_obj(3601)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        (0, MowerError.NO_MESSAGE),
+        (9, MowerError.TRAPPED),
+        (161, MowerError.NO_CHARGING_STATION_SIGNAL),
+        (999, None),
+    ],
+)
+async def test_mower_gen1_lona_error(mower_gen1_lona, code, expected):
+    mower_gen1_lona.data["lemonbeat"]["0"]["last_error_code"] = {"vi": code}
+
+    assert mower_gen1_lona.error_code == code
+    assert mower_gen1_lona.error is expected
+
+
+@pytest.mark.asyncio
+async def test_mower_gen1_lona_error_not_reported(mower_gen1_lona):
+    mower_gen1_lona.data["lemonbeat"]["0"].pop("last_error_code", None)
+
+    assert mower_gen1_lona.error_code is None
+    assert mower_gen1_lona.error is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        (0, MowerError.NO_MESSAGE),
+        (2, MowerError.NO_LOOP_SIGNAL),
+        (93, MowerError.NO_POSITION),
+        (999, None),
+    ],
+)
+async def test_mower_gen2_error(mower_gen2, code, expected):
+    mower_gen2.data["mower_app"]["0"]["error"] = {"vi": code}
+
+    assert mower_gen2.error_code == code
+    assert mower_gen2.error is expected
+
+
+@pytest.mark.asyncio
+async def test_mower_gen2_error_not_reported(mower_gen2):
+    mower_gen2.data["mower_app"]["0"].pop("error", None)
+
+    assert mower_gen2.error_code is None
+    assert mower_gen2.error is None

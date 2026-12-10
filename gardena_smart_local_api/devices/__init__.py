@@ -30,7 +30,7 @@ from .irrigation import (
     TimeslotState,
     WaterControlValveError,
 )
-from .mowers import Gen1Mower1, Gen1Mower2, Gen2Mower, MowerState
+from .mowers import Gen1Mower1, Gen1Mower2, Gen2Mower, MowerError, MowerState
 from .power import PowerAdapter
 from .sensors import Sensor1, Sensor2
 
@@ -48,6 +48,7 @@ __all__ = [
     "Gen2Mower",
     "Gen2WaterControl",
     "IrrigationControlValveError",
+    "MowerError",
     "MowerState",
     "PowerAdapter",
     "Pump",

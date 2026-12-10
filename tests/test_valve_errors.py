@@ -6,7 +6,10 @@ import pytest
 import pytest_asyncio
 
 from gardena_smart_local_api.devices.irrigation import (
+    ActuatorError,
     Gen1IrrigationControl,
+    Gen2IrrigationControl,
+    Gen2WaterControl,
     IrrigationControlValveError,
     WaterControlValveError,
 )
@@ -121,3 +124,71 @@ async def test_irrigation_control_build_reset_all_valve_errors_obj(
     assert request.op == "write"
     assert request.entity.path.resource_name == "command"
     assert request.payload == {"vi": 36}
+
+
+def _actuator_update(device_id: str, valve_id: int, error: int):
+    return IngressMessageList.model_validate_json(f"""
+        [
+          {{
+            "entity": {{ "device": "{device_id}", "path": "actuator/{valve_id}" }},
+            "metadata": {{ "sequence": 1, "source": "lwm2mserver" }},
+            "op": "update",
+            "payload": {{
+              "error": {{ "ts": 1796896808, "vi": {error} }},
+              "state": {{ "ts": 1796896808, "vi": 0 }}
+            }}
+          }}
+        ]
+        """).root[0]
+
+
+@pytest_asyncio.fixture(
+    params=[("2814", Gen2WaterControl, 2), ("469", Gen2IrrigationControl, 6)],
+    ids=["water_control", "irrigation_control"],
+)
+async def gen2_irrigation_device(request):
+    model_number, device_class, valve_count = request.param
+    model_definition = (await get_model_loader()).get_model(model_number)
+    device = device_class(
+        id="3034F8319C007540000000FF", data={}, model_definition=model_definition
+    )
+    for valve_id in range(valve_count):
+        device.update_data(_actuator_update(device.id, valve_id, 0))
+    return device
+
+
+@pytest.mark.asyncio
+async def test_gen2_valve_error_none(gen2_irrigation_device):
+    for valve_id in gen2_irrigation_device.valve_ids:
+        assert gen2_irrigation_device.get_valve_error(valve_id) is ActuatorError.NONE
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        (1, ActuatorError.EXCEEDED_VALVES_LIMIT),
+        (2, ActuatorError.VALVE_NOT_CONNECTED),
+        (3, ActuatorError.EXCEEDED_CURRENT),
+        (4, ActuatorError.EXCEEDED_TOTAL_CURRENT),
+        (5, ActuatorError.MASTER_VALVE),
+        (6, ActuatorError.DURATION_TOO_SHORT),
+        (7, ActuatorError.SHORT_CIRCUIT),
+        (8, ActuatorError.EXCEEDED_SWITCH_TIMEOUT),
+        (9, ActuatorError.INSUFFICIENT_POWER_SUPPLY),
+        (99, None),
+    ],
+)
+async def test_gen2_valve_error(gen2_irrigation_device, code, expected):
+    gen2_irrigation_device.update_data(
+        _actuator_update(gen2_irrigation_device.id, 1, code)
+    )
+
+    assert gen2_irrigation_device.get_valve_error(1) is expected
+    assert gen2_irrigation_device.get_valve_error(0) is ActuatorError.NONE
+
+
+@pytest.mark.asyncio
+async def test_gen2_valve_error_invalid_valve(gen2_irrigation_device):
+    with pytest.raises(ValueError):
+        gen2_irrigation_device.get_valve_error(len(gen2_irrigation_device.valve_ids))

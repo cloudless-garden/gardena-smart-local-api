@@ -15,6 +15,7 @@ from .device_builder import (
     create_devices_from_messages,
 )
 from .irrigation import (
+    ActuatorError,
     ButtonTimeMixin,
     Gen1IrrigationControl,
     Gen1WaterControl,
@@ -35,6 +36,7 @@ from .power import PowerAdapter
 from .sensors import Sensor1, Sensor2
 
 __all__ = [
+    "ActuatorError",
     "ButtonTimeMixin",
     "Device",
     "DeviceMap",

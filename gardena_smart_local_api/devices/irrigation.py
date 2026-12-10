@@ -72,6 +72,19 @@ class IrrigationControlValveError(_LowerNameEnum):
     DURATION_TOO_SHORT = 6
 
 
+class ActuatorError(_LowerNameEnum):
+    NONE = 0
+    EXCEEDED_VALVES_LIMIT = 1
+    VALVE_NOT_CONNECTED = 2
+    EXCEEDED_CURRENT = 3
+    EXCEEDED_TOTAL_CURRENT = 4
+    MASTER_VALVE = 5
+    DURATION_TOO_SHORT = 6
+    SHORT_CIRCUIT = 7
+    EXCEEDED_SWITCH_TIMEOUT = 8
+    INSUFFICIENT_POWER_SUPPLY = 9
+
+
 class PumpOperatingMode(_LowerNameEnum):
     SCHEDULED = 0
     AUTOMATIC = 1
@@ -398,7 +411,14 @@ class Gen1IrrigationControl(
         return self.build_command_obj(self.get_command("close_all_valves"))
 
 
-class _Gen2Irrigation(Gen2IdentifyMixin, Gen2IrrigationScheduleMixin, Gen2Device):
+class _Gen2Irrigation(
+    Gen2IdentifyMixin,
+    Gen2IrrigationScheduleMixin,
+    Gen2Device,
+    ValveErrorMixin[ActuatorError],
+):
+    _valve_error_enum = ActuatorError
+
     @property
     def valve_count(self) -> int:
         return len(self.valve_ids)
@@ -406,6 +426,20 @@ class _Gen2Irrigation(Gen2IdentifyMixin, Gen2IrrigationScheduleMixin, Gen2Device
     @property
     def valve_ids(self) -> list[int]:
         return list(map(int, self.get_object_instance_ids("actuator")))
+
+    def _get_valve_error_code(self, valve_id: int) -> int | None:
+        if valve_id not in self.valve_ids:
+            raise ValueError(f"Invalid valve ID {valve_id}")
+        value = self.get_value(
+            IpsoPath(
+                object_name="actuator",
+                object_instance_id=str(valve_id),
+                resource_name="error",
+            )
+        )
+        if isinstance(value, int):
+            return value
+        return None
 
     def build_open_valve_obj(
         self, valve_id: int = 0, duration_seconds: int = DEFAULT_WATERING_DURATION

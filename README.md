@@ -52,6 +52,13 @@ uv run gardena_smart_local_api/examples/irrigation.py --help
 
 [examples]: https://github.com/cloudless-garden/gardena-smart-local-api/tree/main/gardena_smart_local_api/examples
 
+### Changes and the GARDENA app
+
+The library talks to the gateway directly. A change made this way, for
+example a paused schedule, is not guaranteed to reach the GARDENA cloud, so
+the GARDENA app may keep showing the old state. Using the GARDENA app and
+the library together is therefore not guaranteed to work without friction.
+
 ## Contributing
 
 ### Debugging

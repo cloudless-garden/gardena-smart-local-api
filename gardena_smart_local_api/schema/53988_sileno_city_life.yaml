@@ -113,7 +113,7 @@ objects:
       action_paused_until_1:
         type: vo
         access: rw
-        description: 'Timestamp until the schedule is paused (Format: YYYYMMDDHHmm, local time)'
+        description: 'Timestamp until the schedule is paused, 6 bytes in local time: year as little-endian uint16, then month, day, hour and minute as uint8. Empty or 1970-01-01 00:00 when not paused.'
       battery_level:
         type: vi
         access: r

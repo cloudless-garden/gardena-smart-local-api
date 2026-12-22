@@ -12,15 +12,7 @@ Try to keep commits reviewable, i.e. they should only contain one logical change
 
 As we use rebase to integrate pull requests, clean commits matter. Use commands like `git commit --amend`,
 `git commit --fixup ...` and `git rebase --interactive ...` to rework your commits. Should this be too advanced for you,
-just push temporary commits and when review is done, run e.g.:
-
-```txt
-git fetch
-git rebase origin/main
-git reset origin/main
-git commit --all
-git push --force-with-lease
-```
+make sure you check the "Allow edits by maintainers" checkbox and allow us to clean up the PR before merge.
 
 For the commit message(s), follow [these guidelines][commits]. If you are unsure how to formulate your commit messages,
 look at `git log` for inspiration.

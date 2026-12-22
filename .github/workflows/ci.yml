@@ -109,3 +109,21 @@ jobs:
         uses: aschbacd/gitlint-action@v1.2.0
         with:
           commit-message-subject-max-length: 72
+          # Rejects, in this order:
+          # - Claude-Session trailers
+          # - spellings of Co-authored-by other than the one GitHub documents
+          # - GitHub closing keywords other than Fixes, Closes and Resolves
+          #   trailers, e.g. "fixes #12" or "Closed: owner/repo#12"
+          # - blank lines between trailers, i.e. the last two paragraphs both
+          #   consist of "Token: value" or "(cherry picked from commit ...)"
+          #   lines
+          # The action matches case-sensitively, hence the character classes.
+          re-commit-message-body: "^\
+            (?!.*(?:^|\\n)Claude-Session:)\
+            (?!.*(?:^|\\n)(?!Co-authored-by:)Co-[Aa]uthored-[Bb]y:)\
+            (?!.*(?:(?:^|\\n)(?!(?:Fixes|Closes|Resolves): )|[^\\w\\n])\
+            (?:[Cc][Ll][Oo][Ss][Ee][SsDd]?|[Ff][Ii][Xx](?:[Ee][SsDd])?|[Rr][Ee][Ss][Oo][Ll][Vv][Ee][SsDd]?)\
+            :?[ \\t]*(?:[\\w.-]+/[\\w.-]+)?#[0-9])\
+            (?!(?:.*\\n\\n)?\
+            (?:[A-Za-z][A-Za-z0-9-]*: |\\(cherry picked from commit )[^\\n]*(?:\\n(?:[A-Za-z][A-Za-z0-9-]*: |\\(cherry picked from commit )[^\\n]*)*\\n\\n\
+            (?:[A-Za-z][A-Za-z0-9-]*: |\\(cherry picked from commit )[^\\n]*(?:\\n(?:[A-Za-z][A-Za-z0-9-]*: |\\(cherry picked from commit )[^\\n]*)*\\n*$)"

@@ -127,3 +127,7 @@ jobs:
             (?!(?:.*\\n\\n)?\
             (?:[A-Za-z][A-Za-z0-9-]*: |\\(cherry picked from commit )[^\\n]*(?:\\n(?:[A-Za-z][A-Za-z0-9-]*: |\\(cherry picked from commit )[^\\n]*)*\\n\\n\
             (?:[A-Za-z][A-Za-z0-9-]*: |\\(cherry picked from commit )[^\\n]*(?:\\n(?:[A-Za-z][A-Za-z0-9-]*: |\\(cherry picked from commit )[^\\n]*)*\\n*$)"
+
+      - name: Point to commit guidelines
+        if: failure()
+        run: echo "::error::Commit messages and PR titles must follow ${{ github.server_url }}/${{ github.repository }}/blob/main/CONTRIBUTING.md#commits"

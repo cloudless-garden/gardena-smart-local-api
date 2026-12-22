@@ -25,7 +25,28 @@ git push --force-with-lease
 For the commit message(s), follow [these guidelines][commits]. If you are unsure how to formulate your commit messages,
 look at `git log` for inspiration.
 
+Trailers go in a single block at the end of the message, one per line and without blank lines in between. Otherwise,
+Git only treats the last block as trailers. For example:
+
+```txt
+Fix crash on an empty schedule
+
+The gateway sends an empty list when no schedule is set.
+
+Fixes: #123
+Co-authored-by: Jane Doe <jane@example.com>
+```
+
+Reference the GitHub issue a commit resolves with `Fixes: #123` for a bug or `Closes: #123` for anything else. GitHub
+[closes the issue][closing-keywords] once the commit is merged into `main`.
+
+Credit co-authors with a `Co-authored-by:` trailer, spelled as in [GitHub's documentation][co-authors]. CI rejects
+other spellings such as `Co-Authored-By:`, which some tools like Claude Code add by default. It also rejects
+`Claude-Session:` trailers, as they link to sessions nobody else can open.
+
 [commits]: https://cbea.ms/git-commit/
+[closing-keywords]: https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue
+[co-authors]: https://docs.github.com/en/pull-requests/how-tos/commit-changes/creating-a-commit-with-multiple-authors
 
 ## Linting
 

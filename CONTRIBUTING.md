@@ -6,6 +6,49 @@ SPDX-License-Identifier: LGPL-3.0-or-later
 
 # Contributing
 
+## Commits
+
+Try to keep commits reviewable, i.e. they should only contain one logical change and generally not be too big.
+
+As we use rebase to integrate pull requests, clean commits matter. Use commands like `git commit --amend`,
+`git commit --fixup ...` and `git rebase --interactive ...` to rework your commits. Should this be too advanced for you,
+just push temporary commits and when review is done, run e.g.:
+
+```txt
+git fetch
+git rebase origin/main
+git reset origin/main
+git commit --all
+git push --force-with-lease
+```
+
+For the commit message(s), follow [these guidelines][commits]. If you are unsure how to formulate your commit messages,
+look at `git log` for inspiration.
+
+[commits]: https://cbea.ms/git-commit/
+
+## Linting
+
+```txt
+uv sync --all-groups
+uv run ruff check
+uv run ruff format --check
+uv run ty check
+```
+
+## Running Tests
+
+```txt
+uv sync --group test
+uv run python -m pytest
+```
+
+## Licensing Compliance
+
+```txt
+uv run reuse lint
+```
+
 ## Debugging
 
 Various strategies exist to figure out why things are not working the way you want them to. This section lists some
@@ -69,46 +112,3 @@ systemctl daemon-reload && systemctl restart cloudadapter.service
 > [!TIP]
 > Cloudadapter is not needed for local usage and disabling the service saves resources. However, for reverse-engineering
 > how the services react to actions in the app, keeping the cloudadapter running and increasing its verbosity is helpful.
-
-## Commits
-
-Try to keep commits reviewable, i.e. they should only contain one logical change and generally not be too big.
-
-As we use rebase to integrate pull requests, clean commits matter. Use commands like `git commit --amend`,
-`git commit --fixup ...` and `git rebase --interactive ...` to rework your commits. Should this be too advanced for you,
-just push temporary commits and when review is done, run e.g.:
-
-```txt
-git fetch
-git rebase origin/main
-git reset origin/main
-git commit --all
-git push --force-with-lease
-```
-
-For the commit message(s), follow [these guidelines][commits]. If you are unsure how to formulate your commit messages,
-look at `git log` for inspiration.
-
-[commits]: https://cbea.ms/git-commit/
-
-## Linting
-
-```txt
-uv sync --all-groups
-uv run ruff check
-uv run ruff format --check
-uv run ty check
-```
-
-## Running Tests
-
-```txt
-uv sync --group test
-uv run python -m pytest
-```
-
-## Licensing Compliance
-
-```txt
-uv run reuse lint
-```

@@ -49,14 +49,14 @@ uv run ruff format --check
 uv run ty check
 ```
 
-## Running Tests
+## Running tests
 
 ```txt
 uv sync --group test
 uv run python -m pytest
 ```
 
-## Licensing Compliance
+## Licensing compliance
 
 ```txt
 uv run reuse lint

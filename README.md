@@ -8,9 +8,9 @@ SPDX-License-Identifier: LGPL-3.0-or-later
 
 Enables controlling and monitoring GARDENA smart devices in the local network, without going through the cloud.
 
-## Supported Devices
+## Supported devices
 
-| Device                             | Article Number                             | Model (EAN suffix) | Stack   |
+| Device                             | Article number                             | Model (EAN suffix) | Stack   |
 | ---------------------------------- | ------------------------------------------ | ------------------ | ------- |
 | smart Sensor                       | 19030-20                                   | 18845              | 1st gen |
 | smart Sensor II                    | 19040-20                                   | 19040              | 1st gen |
@@ -39,7 +39,7 @@ Enables controlling and monitoring GARDENA smart devices in the local network, w
 pip install gardena-smart-local-api
 ```
 
-## Using the Library
+## Using the library
 
 Have a look at our [example code][examples].
 
@@ -52,12 +52,12 @@ uv run gardena_smart_local_api/examples/irrigation.py --help
 
 [examples]: https://github.com/cloudless-garden/gardena-smart-local-api/tree/main/gardena_smart_local_api/examples
 
-## Projects Using the Gateway's Local API
+## Projects using the gateway's local API
 
 These projects control the devices through the gateway's local WebSocket API.
 Some of them are built on this Python library, others bring their own implementation.
 
-| Platform       | Integration Library              | Project                                  |
+| Platform       | Integration library              | Project                                  |
 | -------------- | -------------------------------- | ---------------------------------------- |
 | Home Assistant | gardena-smart-local-api (Python) | [ha-gardena-smart-local-preview][ha]     |
 | ioBroker       | own implementation (TypeScript)  | [ioBroker.gardena-smart][iobroker]       |
@@ -67,7 +67,7 @@ Some of them are built on this Python library, others bring their own implementa
 [iobroker]: https://github.com/Schimi1983/ioBroker.gardena-smart
 [openhab]: https://github.com/Larsen-Locke/openhab-gardena-local-binding
 
-## PRs welcome!
+## PRs welcome
 
 But, read [CONTRIBUTING.md][contributing] first!
 

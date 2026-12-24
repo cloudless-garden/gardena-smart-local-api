@@ -52,6 +52,21 @@ uv run gardena_smart_local_api/examples/irrigation.py --help
 
 [examples]: https://github.com/cloudless-garden/gardena-smart-local-api/tree/main/gardena_smart_local_api/examples
 
+## Projects Using the Gateway's Local API
+
+These projects control the devices through the gateway's local WebSocket API.
+Some of them are built on this Python library, others bring their own implementation.
+
+| Platform       | Integration Library              | Project                                  |
+| -------------- | -------------------------------- | ---------------------------------------- |
+| Home Assistant | gardena-smart-local-api (Python) | [ha-gardena-smart-local-preview][ha]     |
+| ioBroker       | own implementation (TypeScript)  | [ioBroker.gardena-smart][iobroker]       |
+| openHAB        | own implementation (Java)        | [openhab-gardena-local-binding][openhab] |
+
+[ha]: https://github.com/cloudless-garden/ha-gardena-smart-local-preview
+[iobroker]: https://github.com/Schimi1983/ioBroker.gardena-smart
+[openhab]: https://github.com/Larsen-Locke/openhab-gardena-local-binding
+
 ## PRs welcome!
 
 But, read [CONTRIBUTING.md][contributing] first!

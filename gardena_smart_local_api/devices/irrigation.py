@@ -3,11 +3,11 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
 from abc import ABC, abstractmethod
-from typing import ClassVar, Protocol
+from typing import ClassVar, Protocol, cast
 
 from ..messages import EgressMessageList
 from ..resources import VALUE_TYPES, IpsoPath
-from ._enums import _LowerNameEnum
+from ._enums import _enum_or_none, _LowerNameEnum
 from .gen1 import (
     Gen1BatteryMixin,
     Gen1Device,
@@ -52,6 +52,24 @@ class PumpError(_LowerNameEnum):
     CLEAN_GASKET = 2
     CLEAN_FINE_MESH = 3
     SMALL_LEAKAGE = 4
+
+
+class WaterControlValveError(_LowerNameEnum):
+    NONE = 0
+    VALVE_BROKEN = 1
+    FROST_PREVENTS_STARTING = 2
+    LOW_BATTERY_PREVENTS_STARTING = 3
+    VALVE_POWER_SUPPLY_FAILED = 4
+
+
+class IrrigationControlValveError(_LowerNameEnum):
+    NONE = 0
+    EXCEEDED_VALVES_LIMIT = 1
+    VALVE_NOT_CONNECTED = 2
+    EXCEEDED_CURRENT = 3
+    EXCEEDED_TOTAL_CURRENT = 4
+    MASTER_VALVE = 5
+    DURATION_TOO_SHORT = 6
 
 
 class PumpOperatingMode(_LowerNameEnum):
@@ -218,6 +236,28 @@ class ButtonTimeMixin:
         )
 
 
+class _ValveErrorDeviceProtocol(Protocol):
+    """Used to satisfy the type checker."""
+
+    @property
+    def _valve_error_enum(self) -> type[_LowerNameEnum]: ...
+
+    def _get_valve_error_code(self, valve_id: int) -> int | None: ...
+
+
+class ValveErrorMixin[E: _LowerNameEnum]:
+    """Devices that report an error per valve."""
+
+    # Enum of the error codes, the same as E.
+    _valve_error_enum: ClassVar[type[_LowerNameEnum]]
+
+    def get_valve_error(self: _ValveErrorDeviceProtocol, valve_id: int = 0) -> E | None:
+        return cast(
+            E | None,
+            _enum_or_none(self._valve_error_enum, self._get_valve_error_code(valve_id)),
+        )
+
+
 class _Gen1Irrigation(Gen1Device, ABC):
     @property
     @abstractmethod
@@ -259,6 +299,23 @@ class _Gen1Irrigation(Gen1Device, ABC):
             return value != 0
         return None
 
+    def _get_valve_error_code(self, valve_id: int) -> int | None:
+        if valve_id not in self.valve_ids:
+            raise ValueError(f"Invalid valve ID {valve_id}")
+        value = self.get_value(
+            IpsoPath(
+                object_name="lemonbeat",
+                object_instance_id="0",
+                resource_name=f"valve_error_{valve_id + 1}",
+            )
+        )
+        if isinstance(value, int):
+            return value
+        return None
+
+    def build_reset_all_valve_errors_obj(self) -> EgressMessageList:
+        return self.build_command_obj(self.get_command("reset_all_valve_errors"))
+
     def build_open_valve_obj(
         self, valve_id: int = 0, duration_seconds: int = DEFAULT_WATERING_DURATION
     ) -> EgressMessageList:
@@ -282,8 +339,10 @@ class Gen1WaterControl(
     Gen1IrrigationScheduleMixin,
     ButtonTimeMixin,
     _Gen1Irrigation,
+    ValveErrorMixin[WaterControlValveError],
 ):
     _button_time_ipso_names = ("lemonbeat", "button_config_time")
+    _valve_error_enum = WaterControlValveError
 
     @property
     def valve_count(self) -> int:
@@ -315,8 +374,15 @@ class Gen1WaterControl(
 
 
 class Gen1IrrigationControl(
-    Gen1IdentifyMixin, Gen1IrrigationScheduleMixin, _Gen1Irrigation
+    Gen1IdentifyMixin,
+    Gen1IrrigationScheduleMixin,
+    _Gen1Irrigation,
+    ValveErrorMixin[IrrigationControlValveError],
 ):
+    # valve_error_1 to valve_error_6 belong to the six valves. valve_error_0 is
+    # the error of the master valve, which the library does not support.
+    _valve_error_enum = IrrigationControlValveError
+
     @property
     def valve_count(self) -> int:
         return 6
